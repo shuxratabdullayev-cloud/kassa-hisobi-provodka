@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Majburiyatlar Simulyatori — Faxr Madad Konsalt</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700;800;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+
+  body {
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    background: linear-gradient(170deg, #0f172a 0%, #1e293b 40%, #0f172a 100%);
+    color: #e2e8f0;
+    min-height: 100vh;
+  }
+
+  /* ===== ANIMATIONS ===== */
+  @keyframes slideInLeft {
+    from { transform: translateX(-60px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes slideInRight {
+    from { transform: translateX(60px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  @keyframes fadeInUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(99,102,241,0.5); }
+    50% { box-shadow: 0 0 0 14px rgba(99,102,241,0); }
+  }
+  @keyframes arrowBounce {
+    0%, 100% { transform: translateX(0); opacity: 0.3; }
+    50% { transform: translateX(10px); opacity: 1; }
+  }
+  @keyframes entryGlow {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+  @keyframes scaleIn {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes numberCount {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1e1b4b 100%);
+    border-bottom: 3px solid #6366f1;
+    padding: 18px 24px;
+    position: sticky; top: 0; z-index: 100;
+    backdrop-filter: blur(12px);
+  }
+  .header-inner {
+    max-width: 1260px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .logo-area { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900; color: #fff;
+    box-shadow: 0 6px 24px rgba(99,102,241,0.45);
+    letter-spacing: -1px;
+  }
+  .logo-text-sub {
+    color: #c7d2fe; font-size: 11px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase;
+  }
+  .logo-text-main {
+    color: #fff; font-size: 21px; font-weight: 900;
+    letter-spacing: -0.5px; margin-top: 2px;
+  }
+  .header-stats { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .stat-badge {
+    background: rgba(99,102,241,0.18); border: 1px solid rgba(99,102,241,0.4);
+    border-radius: 10px; padding: 7px 16px; color: #c7d2fe;
+    font-size: 13px; font-weight: 700;
+  }
+  .btn-reset {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: #fff; border: none; border-radius: 10px;
+    padding: 9px 18px; font-size: 13px; font-weight: 700;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-reset:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(239,68,68,0.4); }
+
+  /* ===== PROGRESS ===== */
+  .progress-wrap {
+    max-width: 1260px; margin: 0 auto; padding: 16px 24px 0;
+  }
+  .progress-bar-bg {
+    background: #1e293b; border-radius: 8px; height: 10px;
+    overflow: hidden; border: 1px solid #334155;
+  }
+  .progress-bar-fill {
+    height: 100%; border-radius: 8px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa);
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  /* ===== CONTAINER ===== */
+  .container {
+    max-width: 1260px; margin: 0 auto;
+    padding: 16px 24px 48px;
+  }
+
+  /* ===== TABS ===== */
+  .tabs {
+    display: flex; gap: 4px; margin-bottom: 20px;
+    background: #1e293b; border-radius: 14px; padding: 5px;
+    border: 1px solid #334155;
+  }
+  .tab-btn {
+    flex: 1; padding: 13px 8px; border-radius: 10px;
+    font-size: 14px; font-weight: 700; border: none;
+    cursor: pointer; transition: all 0.25s;
+    color: #94a3b8; background: transparent;
+    font-family: inherit;
+  }
+  .tab-btn:hover { background: rgba(99,102,241,0.12); color: #c7d2fe; }
+  .tab-btn.active {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff; box-shadow: 0 4px 16px rgba(99,102,241,0.3);
+  }
+
+  /* ===== CURRENT OP PANEL ===== */
+  .current-op-panel {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border-radius: 18px; padding: 22px;
+    margin-bottom: 24px; border: 2px solid #6366f1;
+    animation: fadeInUp 0.45s ease;
+    display: none;
+  }
+  .current-op-panel.visible { display: block; }
+  .current-op-label {
+    color: #c7d2fe; font-size: 12px; font-weight: 700;
+    margin-bottom: 8px; letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .current-op-text {
+    color: #fff; font-size: 17px; font-weight: 800;
+    margin-bottom: 18px; line-height: 1.55;
+  }
+  .entry-visual {
+    display: flex; align-items: center; justify-content: center;
+    gap: 16px; flex-wrap: wrap; margin-bottom: 16px;
+  }
+  .entry-box {
+    border-radius: 14px; padding: 14px 22px; text-align: center;
+    min-width: 130px; transition: all 0.3s;
+  }
+  .entry-box.debit-box {
+    background: rgba(59,130,246,0.14); border: 2px solid #3b82f6;
+  }
+  .entry-box.credit-box {
+    background: rgba(239,68,68,0.14); border: 2px solid #ef4444;
+  }
+  .entry-box.amount-box {
+    background: rgba(16,185,129,0.14); border: 2px solid #10b981;
+  }
+  .entry-box.animating { animation: pulse 1s ease infinite; }
+  .entry-box-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+  .entry-box-code { font-size: 20px; font-weight: 900; color: #fff; margin: 4px 0; }
+  .entry-box-name { font-size: 11px; max-width: 160px; }
+  .arrows-container { display: flex; align-items: center; gap: 2px; }
+  .arrow-char {
+    color: #818cf8; font-size: 22px; font-weight: 900;
+  }
+  .arrow-char.a1 { animation: arrowBounce 0.8s 0s ease infinite; }
+  .arrow-char.a2 { animation: arrowBounce 0.8s 0.2s ease infinite; }
+  .arrow-char.a3 { animation: arrowBounce 0.8s 0.4s ease infinite; }
+
+  .doc-line { color: #a5b4fc; font-size: 12px; margin-bottom: 14px; }
+  .btn-hint {
+    background: rgba(251,191,36,0.14); border: 1px solid #f59e0b;
+    border-radius: 8px; padding: 7px 16px; color: #fbbf24;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    font-family: inherit; transition: all 0.2s;
+  }
+  .btn-hint:hover { background: rgba(251,191,36,0.25); }
+  .hint-text {
+    margin-top: 12px; background: rgba(251,191,36,0.08);
+    border-radius: 10px; padding: 14px; color: #fde68a;
+    font-size: 13px; line-height: 1.65;
+    border: 1px solid rgba(251,191,36,0.18);
+    display: none;
+  }
+  .hint-text.visible { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ===== T-ACCOUNT CARDS ===== */
+  .t-accounts-row {
+    display: flex; gap: 16px; margin-top: 22px; flex-wrap: wrap;
+  }
+  .t-account {
+    background: #fff; border-radius: 16px;
+    box-shadow: 0 4px 28px rgba(0,0,0,0.1);
+    overflow: hidden; min-width: 310px; flex: 1;
+    border: 2px solid #e2e8f0;
+    animation: scaleIn 0.4s ease;
+  }
+  .t-account-header {
+    background: linear-gradient(135deg, #1e293b, #334155);
+    padding: 14px 18px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .t-account-code { color: #94a3b8; font-size: 13px; font-weight: 700; }
+  .t-account-name { color: #f1f5f9; font-size: 14px; font-weight: 800; margin-top: 2px; }
+  .t-account-badge {
+    font-size: 11px; font-weight: 700; padding: 3px 11px;
+    border-radius: 20px; color: #fff;
+  }
+  .badge-passive { background: #6366f1; }
+  .badge-active { background: #10b981; }
+  .badge-transit { background: #f59e0b; }
+
+  .t-account-body { display: flex; min-height: 100px; }
+  .t-col {
+    flex: 1; padding: 12px;
+  }
+  .t-col-left { border-right: 2px dashed #e2e8f0; }
+  .t-col-title {
+    font-size: 12px; font-weight: 800; text-align: center;
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1.2px;
+  }
+  .t-col-title.dt-title { color: #3b82f6; }
+  .t-col-title.kt-title { color: #ef4444; }
+
+  .t-entry {
+    font-size: 14px; font-weight: 600; color: #1e293b;
+    text-align: center; padding: 5px 4px; border-radius: 6px;
+    margin-bottom: 2px;
+  }
+  .t-entry.anim-dt {
+    animation: slideInLeft 0.7s ease;
+    background: linear-gradient(90deg, #dbeafe, transparent);
+  }
+  .t-entry.anim-kt {
+    animation: slideInRight 0.7s ease;
+    background: linear-gradient(270deg, #fee2e2, transparent);
+  }
+
+  .t-account-footer {
+    border-top: 2px solid #e2e8f0; display: flex; background: #f8fafc;
+  }
+  .t-footer-cell {
+    flex: 1; text-align: center; padding: 9px 0;
+  }
+  .t-footer-cell:first-child { border-right: 2px dashed #e2e8f0; }
+  .t-footer-label { font-size: 11px; color: #64748b; }
+  .t-footer-val { font-size: 13px; font-weight: 700; }
+  .t-footer-val.dt-val { color: #3b82f6; }
+  .t-footer-val.kt-val { color: #ef4444; }
+
+  /* ===== SALDO ROW ===== */
+  .saldo-row {
+    margin-top: 6px; text-align: center; padding: 6px 10px;
+    border-top: 2px double #cbd5e1; background: #f0fdf4;
+  }
+  .saldo-row.passive-saldo { background: #eef2ff; }
+  .saldo-label { font-size: 11px; color: #64748b; font-weight: 600; }
+  .saldo-value { font-size: 14px; font-weight: 800; }
+  .saldo-value.saldo-dt { color: #2563eb; }
+  .saldo-value.saldo-kt { color: #7c3aed; }
+
+  /* ===== OPERATIONS LIST ===== */
+  .search-input {
+    width: 100%; padding: 13px 18px; border-radius: 12px;
+    border: 2px solid #334155; background: #1e293b; color: #fff;
+    font-size: 14px; outline: none; margin-bottom: 16px;
+    font-family: inherit; transition: border-color 0.2s;
+  }
+  .search-input:focus { border-color: #6366f1; }
+  .search-input::placeholder { color: #64748b; }
+
+  .ops-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .op-card {
+    background: linear-gradient(135deg, #1e293b, #1e293b);
+    border: 2px solid #334155; border-radius: 14px;
+    padding: 14px 18px; cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .op-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(99,102,241,0.18);
+    border-color: #6366f1;
+  }
+  .op-card.done {
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    border-color: #10b981; opacity: 0.72; cursor: default;
+  }
+  .op-card.done:hover { transform: none; box-shadow: none; }
+  .op-card.selected { border-color: #6366f1; }
+  .op-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .op-card-left { flex: 1; }
+  .op-card-badges { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .op-num-badge {
+    font-size: 11px; font-weight: 800; padding: 2px 11px;
+    border-radius: 20px; color: #fff;
+  }
+  .op-num-badge.pending { background: #6366f1; }
+  .op-num-badge.completed { background: #10b981; }
+  .op-schyot-info { color: #94a3b8; font-size: 12px; font-weight: 500; }
+  .op-card-text { color: #e2e8f0; font-size: 14px; font-weight: 600; line-height: 1.45; }
+  .op-card-amount { color: #10b981; font-size: 14px; font-weight: 800; white-space: nowrap; }
+
+  /* ===== JOURNAL TABLE ===== */
+  .journal-wrap {
+    background: #1e293b; border-radius: 16px; overflow: hidden;
+    border: 2px solid #334155;
+  }
+  .journal-header {
+    display: grid; grid-template-columns: 50px 1fr 100px 100px 130px;
+    background: #0f172a; padding: 12px 16px; gap: 8px;
+    color: #94a3b8; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+  }
+  .journal-row {
+    display: grid; grid-template-columns: 50px 1fr 100px 100px 130px;
+    padding: 11px 16px; gap: 8px; border-bottom: 1px solid #334155;
+    font-size: 13px; animation: fadeIn 0.3s ease;
+  }
+  .journal-row:last-child { border-bottom: none; }
+  .journal-num { font-weight: 700; color: #6366f1; }
+  .journal-text { line-height: 1.4; color: #e2e8f0; }
+  .journal-dt { text-align: center; font-weight: 700; color: #3b82f6; }
+  .journal-kt { text-align: center; font-weight: 700; color: #ef4444; }
+  .journal-amount { text-align: right; font-weight: 700; color: #10b981; }
+  .empty-state {
+    color: #64748b; text-align: center; padding: 50px 20px;
+    font-size: 15px;
+  }
+
+  /* ===== T-ACCOUNTS GRID (TAB) ===== */
+  .t-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  /* ===== INFO CARDS ===== */
+  .info-cards {
+    margin-top: 36px; display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+  .info-card {
+    border-radius: 16px; padding: 22px;
+    border: 1px solid transparent;
+  }
+  .info-card.blue {
+    background: linear-gradient(135deg, #1e1b4b, #312e81);
+    border-color: #4338ca;
+  }
+  .info-card.green {
+    background: linear-gradient(135deg, #064e3b, #065f46);
+    border-color: #059669;
+  }
+  .info-card.orange {
+    background: linear-gradient(135deg, #7c2d12, #9a3412);
+    border-color: #ea580c;
+  }
+  .info-card-icon { font-size: 30px; margin-bottom: 10px; }
+  .info-card-title { font-size: 14px; font-weight: 700; margin-bottom: 5px; }
+  .info-card-text { font-size: 12px; line-height: 1.65; opacity: 0.85; }
+  .info-card.blue .info-card-title { color: #c7d2fe; }
+  .info-card.blue .info-card-text { color: #a5b4fc; }
+  .info-card.green .info-card-title { color: #6ee7b7; }
+  .info-card.green .info-card-text { color: #a7f3d0; }
+  .info-card.orange .info-card-title { color: #fed7aa; }
+  .info-card.orange .info-card-text { color: #fdba74; }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center; margin-top: 44px; padding: 24px;
+    border-top: 1px solid #334155;
+  }
+  .footer-brand { color: #6366f1; font-size: 15px; font-weight: 900; letter-spacing: 1.5px; }
+  .footer-sub { color: #64748b; font-size: 12px; margin-top: 5px; }
+
+  /* ===== TAB CONTENT ===== */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 768px) {
+    .header-inner { flex-direction: column; align-items: flex-start; }
+    .journal-header, .journal-row {
+      grid-template-columns: 40px 1fr 70px 70px 90px;
+      font-size: 11px; padding: 8px 10px;
+    }
+    .t-accounts-row { flex-direction: column; }
+    .t-account { min-width: 100%; }
+    .entry-visual { flex-direction: column; gap: 10px; }
+    .arrows-container { transform: rotate(90deg); }
+    .logo-text-main { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-icon">FM</div>
+      <div>
+        <div class="logo-text-sub">Faxr Madad Konsalt — Buxgalteriya Maktabi</div>
+        <div class="logo-text-main">Majburiyatlar Simulyatori</div>
+      </div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-badge" id="statBadge">✅ Bajarilgan: 0 / 30</div>
+      <button class="btn-reset" onclick="resetAll()">🔄 Qayta boshlash</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-wrap">
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" id="tabOps" onclick="switchTab('operations')">📋 Operatsiyalar (<span id="tabOpsCount">30</span>)</button>
+    <button class="tab-btn" id="tabT" onclick="switchTab('taccounts')">📊 T-Schyotlar (<span id="tabTCount">0</span>)</button>
+    <button class="tab-btn" id="tabJ" onclick="switchTab('journal')">📒 Jurnal (<span id="tabJCount">0</span>)</button>
+  </div>
+
+  <!-- CURRENT OPERATION PANEL -->
+  <div class="current-op-panel" id="currentOpPanel">
+    <div class="current-op-label" id="currentOpLabel"></div>
+    <div class="current-op-text" id="currentOpText"></div>
+    <div class="entry-visual" id="entryVisual"></div>
+    <div class="doc-line" id="docLine"></div>
+    <button class="btn-hint" onclick="toggleHint()">💡 Maslahat ko'rish</button>
+    <div class="hint-text" id="hintText"></div>
+    <div class="t-accounts-row" id="currentTAccounts"></div>
+  </div>
+
+  <!-- TAB: OPERATIONS -->
+  <div class="tab-content active" id="content-operations">
+    <input type="text" class="search-input" id="searchInput"
+           placeholder="🔍 Operatsiya qidirish (matn yoki schyot raqami)..."
+           oninput="filterOperations()">
+    <div class="ops-list" id="opsList"></div>
+  </div>
+
+  <!-- TAB: T-ACCOUNTS -->
+  <div class="tab-content" id="content-taccounts">
+    <div class="t-grid" id="tGrid"></div>
+  </div>
+
+  <!-- TAB: JOURNAL -->
+  <div class="tab-content" id="content-journal">
+    <div class="journal-wrap">
+      <div class="journal-header">
+        <div>№</div><div>Operatsiya</div>
+        <div style="text-align:center">Debet</div>
+        <div style="text-align:center">Kredit</div>
+        <div style="text-align:right">Summa</div>
+      </div>
+      <div id="journalBody">
+        <div class="empty-state">Jurnal bo'sh — operatsiya tanlang</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFO CARDS -->
+  <div class="info-cards">
+    <div class="info-card blue">
+      <div class="info-card-icon">📘</div>
+      <div class="info-card-title">Qo'sh yozuv qoidasi</div>
+      <div class="info-card-text">Har bir xo'jalik operatsiyasi kamida ikki schyotda — birida Debetda, boshqasida Kreditda aks ettiriladi. Debet yig'indisi = Kredit yig'indisiga teng bo'lishi shart.</div>
+    </div>
+    <div class="info-card green">
+      <div class="info-card-icon">📗</div>
+      <div class="info-card-title">Passiv (Majburiyat) schyotlari</div>
+      <div class="info-card-text">Majburiyat schyotlarida: Kredit — qarz ortishi (ko'payishi), Debet — qarz kamayishi. Saldo (qoldiq) odatda Kredit tomonida bo'ladi.</div>
+    </div>
+    <div class="info-card orange">
+      <div class="info-card-icon">📙</div>
+      <div class="info-card-title">T-schyot tuzilishi</div>
+      <div class="info-card-text">T-schyot ikki tomondan iborat: chap tomon — Debet, o'ng tomon — Kredit. Aktiv schyotlarda ortish Debetda, Passiv schyotlarda ortish Kreditda yoziladi.</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-brand">FAXR MADAD KONSALT</div>
+    <div class="footer-sub">Buxgalteriya Maktabi — Majburiyatlar bo'limi • "3000 ta buxgalteriya o'tkazmasi" asosida</div>
+  </div>
+</div>
+
+<script>
+// ========== DATA ==========
+const ACCOUNTS = {
+  "6010":{name:"Mol yetkazib beruvchilar va pudratchilar",type:"P"},
+  "6110":{name:"Ajratilgan bo'linmalarga to'lanadigan schyotlar",type:"P"},
+  "6210":{name:"Kechiktirilgan daromadlar",type:"P"},
+  "6300":{name:"Olingan bo'naklar",type:"P"},
+  "6410":{name:"Byudjetga to'lovlar bo'yicha qarz",type:"P"},
+  "6510":{name:"Sug'urta bo'yicha to'lovlar",type:"P"},
+  "6520":{name:"Maqsadli davlat jamg'armalariga to'lovlar",type:"P"},
+  "6610":{name:"Ta'sischilarga bo'lgan qarz (dividendlar)",type:"P"},
+  "6710":{name:"Mehnat haqi bo'yicha xodimlar bilan hisoblashish",type:"P"},
+  "6810":{name:"Qisqa muddatli bank kreditlari",type:"P"},
+  "6820":{name:"Qisqa muddatli qarzlar",type:"P"},
+  "6910":{name:"Hisoblanmagan foizlar",type:"P"},
+  "6950":{name:"Uzoq muddatli majburiyatlar - joriy qismi",type:"P"},
+  "6990":{name:"Boshqa majburiyatlar",type:"P"},
+  "0110":{name:"Yer",type:"A"},
+  "0130":{name:"Binolar",type:"A"},
+  "0150":{name:"Mashina va uskunalar",type:"A"},
+  "0810":{name:"Kapital qo'yilmalar (qurilish)",type:"A"},
+  "0820":{name:"Kapital qo'yilmalar (asbob-uskunalar)",type:"A"},
+  "1010":{name:"Xom ashyo va materiallar",type:"A"},
+  "1030":{name:"Yoqilg'i",type:"A"},
+  "1040":{name:"Ehtiyot qismlar",type:"A"},
+  "1510":{name:"Materiallarni tayyorlash va xarid qilish",type:"A"},
+  "2010":{name:"Asosiy ishlab chiqarish",type:"A"},
+  "2310":{name:"Yordamchi ishlab chiqarish",type:"A"},
+  "2510":{name:"Umumishlab chiqarish xarajatlari",type:"A"},
+  "2710":{name:"Xizmat ko'rsatuvchi xo'jaliklar",type:"A"},
+  "2810":{name:"Tayyor mahsulotlar",type:"A"},
+  "2910":{name:"Tovarlar",type:"A"},
+  "4310":{name:"TMQ uchun berilgan bo'naklar",type:"A"},
+  "4410":{name:"QQS bo'yicha hisob-kitob",type:"A"},
+  "4860":{name:"Da'volar bo'yicha olinadigan schyotlar",type:"A"},
+  "5010":{name:"Kassa",type:"A"},
+  "5110":{name:"Hisob-kitob schyoti",type:"A"},
+  "5210":{name:"Mamlakatichidagi valyuta schyotlari",type:"A"},
+  "5530":{name:"Boshqa maxsus schyotlar",type:"A"},
+  "8310":{name:"Taqsimlanmagan foyda",type:"P"},
+  "8510":{name:"Ustav kapitali",type:"P"},
+  "8520":{name:"Qo'shilgan kapital",type:"P"},
+  "9010":{name:"Sotishdan daromadlar",type:"T"},
+  "9310":{name:"Foiz ko'rinishidagi xarajatlar",type:"T"},
+  "9410":{name:"Sotish xarajatlari",type:"T"},
+  "9420":{name:"Ma'muriy xarajatlar",type:"T"},
+  "9430":{name:"Boshqa operatsion xarajatlar",type:"T"},
+  "9610":{name:"Valyuta kursi farqlari bo'yicha daromadlar",type:"T"},
+  "9620":{name:"Valyuta kursi farqlari bo'yicha xarajatlar",type:"T"},
+  "9720":{name:"Favqulodda zararlar",type:"T"},
+  "7910":{name:"To'lanadigan moliyaviy ijara",type:"P"},
+};
+
+const OPERATIONS = [
+  {id:1,text:"Mol yetkazib beruvchilardan materiallar kelib tushdi va kirim qilindi",debit:"1010",credit:"6010",amount:15000000,doc:"Hisobvaraq-faktura, yuqxat",hint:"Material kelganda — aktiv (1010) ortadi (Dt), majburiyat (6010) ortadi (Kt)"},
+  {id:2,text:"Yoqilg'i xarid qilindi, mol yetkazib beruvchiga qarz yuzaga keldi",debit:"1030",credit:"6010",amount:5000000,doc:"Hisobvaraq-faktura",hint:"Yoqilg'i — aktiv, mol yetkazib beruvchi — passiv schyot"},
+  {id:3,text:"Asosiy ishlab chiqarish uchun energiya xizmati ko'rsatildi",debit:"2010",credit:"6010",amount:8000000,doc:"Hisobvaraq-faktura, dalolatnoma",hint:"Ishlab chiqarish xarajati ortadi, mol yetkazib beruvchiga qarz ortadi"},
+  {id:4,text:"Ma'muriy ehtiyojlar uchun aloqa xizmati ko'rsatildi",debit:"9420",credit:"6010",amount:2000000,doc:"Hisobvaraq-faktura",hint:"Ma'muriy xarajat (Dt 9420), mol yetkazib beruvchiga qarz (Kt 6010)"},
+  {id:5,text:"Mol yetkazib beruvchiga hisob-kitob schyotidan to'lov amalga oshirildi",debit:"6010",credit:"5110",amount:15000000,doc:"To'lov topshiriqnomasi",hint:"Qarz kamayadi (Dt 6010), bank schyotidagi pul kamayadi (Kt 5110)"},
+  {id:6,text:"Xarid qilingan tovarlar uchun QQS hisoblab chiqildi",debit:"4410",credit:"6010",amount:1800000,doc:"Hisobvaraq-faktura",hint:"QQS — aktiv (olinadigan), mol yetkazib beruvchiga qarz ortadi"},
+  {id:7,text:"Kapital qurilish uchun pudratchi ishlarni bajargan",debit:"0810",credit:"6010",amount:50000000,doc:"Hisobvaraq-faktura, dalolatnoma",hint:"Kapital qo'yilma ortadi, pudratchi oldidagi qarz ortadi"},
+  {id:8,text:"Haridor tovarlar uchun oldindan to'lov (bo'nak) o'tkazdi",debit:"5110",credit:"6300",amount:20000000,doc:"To'lov topshiriqnomasi",hint:"Bank schyotiga pul tushdi (Dt 5110), olingan bo'nak — majburiyat (Kt 6300)"},
+  {id:9,text:"Xodimlarga ish haqi hisoblandi",debit:"2010",credit:"6710",amount:30000000,doc:"Ish haqi hisobi jadvali",hint:"Ishlab chiqarish xarajati ortadi, mehnat haqi bo'yicha qarz yuzaga keladi"},
+  {id:10,text:"Ma'muriyat xodimlariga ish haqi hisoblandi",debit:"9420",credit:"6710",amount:12000000,doc:"Ish haqi hisobi jadvali",hint:"Ma'muriy xarajat (Dt 9420), mehnat haqi qarzi (Kt 6710)"},
+  {id:11,text:"Ish haqidan daromad solig'i ushlab qolindi",debit:"6710",credit:"6410",amount:3600000,doc:"Hisob-kitob ma'lumotnomasi",hint:"Mehnat haqi qarzi kamayadi, byudjetga soliq qarzi ortadi"},
+  {id:12,text:"Xodimlarga ish haqi kassadan to'landi",debit:"6710",credit:"5010",amount:26400000,doc:"To'lov qaydnomasi, kassa orderi",hint:"Mehnat haqi qarzi kamayadi (Dt 6710), kassa kamayadi (Kt 5010)"},
+  {id:13,text:"Foyda solig'i hisoblandi",debit:"9430",credit:"6410",amount:7500000,doc:"Soliq hisoboti",hint:"Xarajat hisoblanadi (Dt 9430), byudjetga qarz ortadi (Kt 6410)"},
+  {id:14,text:"Byudjetga soliqlar to'landi (hisob-kitob schyotidan)",debit:"6410",credit:"5110",amount:11100000,doc:"To'lov topshiriqnomasi",hint:"Soliq qarzi kamayadi (Dt 6410), bank schyoti kamayadi (Kt 5110)"},
+  {id:15,text:"Sug'urta badali hisoblandi (ishlab chiqarish xodimlar uchun)",debit:"2510",credit:"6510",amount:4000000,doc:"Sug'urta shartnomasi",hint:"Umumishlab chiqarish xarajati ortadi, sug'urta qarzi ortadi"},
+  {id:16,text:"INPS ga ajratma hisoblandi",debit:"2010",credit:"6520",amount:3600000,doc:"Hisob-kitob ma'lumotnomasi",hint:"Ishlab chiqarish xarajati ortadi, jamg'armaga qarz ortadi"},
+  {id:17,text:"Sug'urta to'lovi amalga oshirildi",debit:"6510",credit:"5110",amount:4000000,doc:"To'lov topshiriqnomasi",hint:"Sug'urta qarzi kamayadi (Dt 6510), bank schyoti kamayadi"},
+  {id:18,text:"Ta'sischilarga dividend hisoblandi",debit:"8310",credit:"6610",amount:10000000,doc:"Ta'sischilar yig'ilishi bayonnomasi",hint:"Taqsimlanmagan foyda kamayadi, ta'sischilarga qarz ortadi"},
+  {id:19,text:"Ta'sischilarga dividend hisob-kitob schyotidan to'landi",debit:"6610",credit:"5110",amount:10000000,doc:"To'lov topshiriqnomasi",hint:"Ta'sischilarga qarz kamayadi (Dt 6610), bank schyoti kamayadi"},
+  {id:20,text:"Bankdan qisqa muddatli kredit olindi",debit:"5110",credit:"6810",amount:100000000,doc:"Kredit shartnomasi, bank ko'chirmasi",hint:"Bank schyotiga pul tushdi (Dt 5110), kredit qarzi ortadi (Kt 6810)"},
+  {id:21,text:"Qisqa muddatli kredit bo'yicha foiz hisoblandi",debit:"9310",credit:"6910",amount:2500000,doc:"Hisob-kitob ma'lumotnomasi",hint:"Foiz xarajati hisoblanadi, hisoblanmagan foiz qarzi ortadi"},
+  {id:22,text:"Kredit asosiy summasi qaytarildi",debit:"6810",credit:"5110",amount:25000000,doc:"To'lov topshiriqnomasi",hint:"Kredit qarzi kamayadi (Dt 6810), bank schyoti kamayadi (Kt 5110)"},
+  {id:23,text:"Kredit foizi to'landi",debit:"6910",credit:"5110",amount:2500000,doc:"To'lov topshiriqnomasi",hint:"Foiz qarzi kamayadi (Dt 6910), pul kamayadi (Kt 5110)"},
+  {id:24,text:"Tovarlar sotildi — olingan bo'nak hisobidan qoplandi",debit:"6300",credit:"9010",amount:20000000,doc:"Hisobvaraq-faktura, shartnoma",hint:"Olingan bo'nak majburiyati kamayadi, sotish daromadi tan olinadi"},
+  {id:25,text:"Yordamchi ishlab chiqarish uchun mol yetkazib beruvchilardan xizmat olindi",debit:"2310",credit:"6010",amount:6000000,doc:"Hisobvaraq-faktura, dalolatnoma",hint:"Yordamchi ishlab chiqarish xarajati ortadi, qarz ortadi"},
+  {id:26,text:"Xizmat ko'rsatuvchi xo'jalik uchun gaz xizmati ko'rsatildi",debit:"2710",credit:"6010",amount:3000000,doc:"Hisobvaraq-faktura",hint:"Xizmat ko'rsatuvchi xo'jalik xarajati ortadi, qarz ortadi"},
+  {id:27,text:"Uzoq muddatli majburiyatning joriy qismi ajratildi",debit:"7910",credit:"6950",amount:15000000,doc:"Hisob-kitob ma'lumotnomasi",hint:"Uzoq muddatli qarz kamayadi, joriy qismga o'tkaziladi"},
+  {id:28,text:"Mol yetkazib beruvchiga valyuta schyotidan to'lov qilindi",debit:"6010",credit:"5210",amount:12000000,doc:"To'lov topshiriqnomasi",hint:"Mol yetkazib beruvchi qarzi kamayadi, valyuta schyoti kamayadi"},
+  {id:29,text:"Ehtiyot qismlar xarid qilindi, mol yetkazib beruvchiga qarz yuzaga keldi",debit:"1040",credit:"6010",amount:4500000,doc:"Hisobvaraq-faktura, yuqxat",hint:"Ehtiyot qismlar — aktiv ortadi, mol yetkazib beruvchiga qarz ortadi"},
+  {id:30,text:"Sotish xarajatlari uchun transport xizmati ko'rsatildi",debit:"9410",credit:"6010",amount:3500000,doc:"Hisobvaraq-faktura, yuqxat",hint:"Sotish xarajati ortadi (Dt 9410), mol yetkazib beruvchiga qarz ortadi"},
+];
+
+// ========== STATE ==========
+let appliedOps = [];
+let currentOp = null;
+let hintVisible = false;
+let activeTab = "operations";
+
+// ========== UTILS ==========
+function fmt(n) {
+  return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+}
+
+function getAccountData() {
+  const data = {};
+  Object.keys(ACCOUNTS).forEach(c => { data[c] = {debits:[], credits:[]}; });
+  appliedOps.forEach(opId => {
+    const op = OPERATIONS.find(o => o.id === opId);
+    if (!op) return;
+    if (!data[op.debit]) data[op.debit] = {debits:[], credits:[]};
+    if (!data[op.credit]) data[op.credit] = {debits:[], credits:[]};
+    data[op.debit].debits.push(op.amount);
+    data[op.credit].credits.push(op.amount);
+  });
+  return data;
+}
+
+function getUsedAccounts() {
+  const s = new Set();
+  appliedOps.forEach(opId => {
+    const op = OPERATIONS.find(o => o.id === opId);
+    if (op) { s.add(op.debit); s.add(op.credit); }
+  });
+  return Array.from(s).sort();
+}
+
+function typeBadgeClass(type) {
+  return type === "P" ? "badge-passive" : type === "T" ? "badge-transit" : "badge-active";
+}
+function typeLabel(type) {
+  return type === "P" ? "Passiv" : type === "T" ? "Tranzit" : "Aktiv";
+}
+
+// ========== T-ACCOUNT HTML ==========
+function buildTAccountHTML(code, animSide) {
+  const acc = ACCOUNTS[code] || {name: code, type: "A"};
+  const data = getAccountData();
+  const d = data[code] || {debits:[], credits:[]};
+  const dtSum = d.debits.reduce((s,v)=>s+v, 0);
+  const ktSum = d.credits.reduce((s,v)=>s+v, 0);
+  const saldo = dtSum - ktSum;
+  const saldoSide = saldo >= 0 ? "Dt" : "Kt";
+  const saldoAbs = Math.abs(saldo);
+
+  let dtEntries = d.debits.map((v,i) => {
+    const isLast = i === d.debits.length - 1;
+    const cls = (animSide === "debit" && isLast) ? "t-entry anim-dt" : "t-entry";
+    return `<div class="${cls}">${fmt(v)} so'm</div>`;
+  }).join("");
+
+  let ktEntries = d.credits.map((v,i) => {
+    const isLast = i === d.credits.length - 1;
+    const cls = (animSide === "credit" && isLast) ? "t-entry anim-kt" : "t-entry";
+    return `<div class="${cls}">${fmt(v)} so'm</div>`;
+  }).join("");
+
+  const saldoClass = saldoSide === "Dt" ? "saldo-dt" : "saldo-kt";
+  const saldoRowClass = acc.type === "P" ? "saldo-row passive-saldo" : "saldo-row";
+
+  return `
+    <div class="t-account">
+      <div class="t-account-header">
+        <div>
+          <div class="t-account-code">${code}</div>
+          <div class="t-account-name">${acc.name}</div>
+        </div>
+        <span class="t-account-badge ${typeBadgeClass(acc.type)}">${typeLabel(acc.type)}</span>
+      </div>
+      <div class="t-account-body">
+        <div class="t-col t-col-left">
+          <div class="t-col-title dt-title">Debet</div>
+          ${dtEntries || '<div style="color:#cbd5e1;text-align:center;font-size:12px">—</div>'}
+        </div>
+        <div class="t-col">
+          <div class="t-col-title kt-title">Kredit</div>
+          ${ktEntries || '<div style="color:#cbd5e1;text-align:center;font-size:12px">—</div>'}
+        </div>
+      </div>
+      <div class="t-account-footer">
+        <div class="t-footer-cell">
+          <span class="t-footer-label">Jami Dt: </span>
+          <span class="t-footer-val dt-val">${fmt(dtSum)}</span>
+        </div>
+        <div class="t-footer-cell">
+          <span class="t-footer-label">Jami Kt: </span>
+          <span class="t-footer-val kt-val">${fmt(ktSum)}</span>
+        </div>
+      </div>
+      <div class="${saldoRowClass}">
+        <span class="saldo-label">Saldo: </span>
+        <span class="saldo-value ${saldoClass}">${fmt(saldoAbs)} so'm (${saldoSide})</span>
+      </div>
+    </div>
+  `;
+}
+
+// ========== RENDER FUNCTIONS ==========
+function renderOpsList() {
+  const search = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = OPERATIONS.filter(op =>
+    op.text.toLowerCase().includes(search) ||
+    op.debit.includes(search) ||
+    op.credit.includes(search)
+  );
+  const container = document.getElementById("opsList");
+  container.innerHTML = filtered.map(op => {
+    const done = appliedOps.includes(op.id);
+    const sel = currentOp && currentOp.id === op.id && !done;
+    const cls = `op-card${done ? " done" : ""}${sel ? " selected" : ""}`;
+    return `
+      <div class="${cls}" onclick="${done ? '' : `applyOp(${op.id})`}">
+        <div class="op-card-top">
+          <div class="op-card-left">
+            <div class="op-card-badges">
+              <span class="op-num-badge ${done ? "completed" : "pending"}">${done ? "✓" : "#"+op.id}</span>
+              <span class="op-schyot-info">Dt ${op.debit} → Kt ${op.credit}</span>
+            </div>
+            <div class="op-card-text">${op.text}</div>
+          </div>
+          <div class="op-card-amount">${fmt(op.amount)}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderCurrentOp(animate) {
+  const panel = document.getElementById("currentOpPanel");
+  if (!currentOp) { panel.classList.remove("visible"); return; }
+  panel.classList.add("visible");
+
+  const dtAcc = ACCOUNTS[currentOp.debit] || {name:"", type:"A"};
+  const ktAcc = ACCOUNTS[currentOp.credit] || {name:"", type:"A"};
+
+  document.getElementById("currentOpLabel").textContent = `#${currentOp.id} — JORIY OPERATSIYA`;
+  document.getElementById("currentOpText").textContent = currentOp.text;
+  document.getElementById("docLine").innerHTML = `📄 Hujjat: ${currentOp.doc}`;
+
+  const animCls = animate ? " animating" : "";
+  document.getElementById("entryVisual").innerHTML = `
+    <div class="entry-box debit-box${animCls}">
+      <div class="entry-box-label" style="color:#93c5fd">DEBET</div>
+      <div class="entry-box-code">${currentOp.debit}</div>
+      <div class="entry-box-name" style="color:#93c5fd">${dtAcc.name}</div>
+    </div>
+    <div class="arrows-container">
+      <span class="arrow-char${animate ? " a1" : ""}">→</span>
+      <span class="arrow-char${animate ? " a2" : ""}">→</span>
+      <span class="arrow-char${animate ? " a3" : ""}">→</span>
+    </div>
+    <div class="entry-box credit-box${animCls}">
+      <div class="entry-box-label" style="color:#fca5a5">KREDIT</div>
+      <div class="entry-box-code">${currentOp.credit}</div>
+      <div class="entry-box-name" style="color:#fca5a5">${ktAcc.name}</div>
+    </div>
+    <div class="entry-box amount-box">
+      <div class="entry-box-label" style="color:#6ee7b7">SUMMA</div>
+      <div class="entry-box-code">${fmt(currentOp.amount)}</div>
+      <div class="entry-box-name" style="color:#6ee7b7">so'm</div>
+    </div>
+  `;
+
+  document.getElementById("hintText").innerHTML = `💡 ${currentOp.hint}`;
+  hintVisible = false;
+  document.getElementById("hintText").classList.remove("visible");
+
+  const tRow = document.getElementById("currentTAccounts");
+  tRow.innerHTML =
+    buildTAccountHTML(currentOp.debit, animate ? "debit" : null) +
+    buildTAccountHTML(currentOp.credit, animate ? "credit" : null);
+
+  // Remove animation classes after delay
+  if (animate) {
+    setTimeout(() => {
+      document.querySelectorAll(".animating").forEach(el => el.classList.remove("animating"));
+      document.querySelectorAll(".a1,.a2,.a3").forEach(el => {
+        el.classList.remove("a1","a2","a3");
+      });
+    }, 1500);
+  }
+}
+
+function renderJournal() {
+  const body = document.getElementById("journalBody");
+  if (appliedOps.length === 0) {
+    body.innerHTML = '<div class="empty-state">Jurnal bo\'sh — operatsiya tanlang</div>';
+    return;
+  }
+  body.innerHTML = appliedOps.map(opId => {
+    const op = OPERATIONS.find(o => o.id === opId);
+    return `
+      <div class="journal-row">
+        <div class="journal-num">${op.id}</div>
+        <div class="journal-text">${op.text}</div>
+        <div class="journal-dt">${op.debit}</div>
+        <div class="journal-kt">${op.credit}</div>
+        <div class="journal-amount">${fmt(op.amount)}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderTGrid() {
+  const grid = document.getElementById("tGrid");
+  const used = getUsedAccounts();
+  if (used.length === 0) {
+    grid.innerHTML = '<div class="empty-state">Operatsiya tanlang — T-schyotlar shu yerda ko\'rinadi</div>';
+    return;
+  }
+  grid.innerHTML = used.map(code => buildTAccountHTML(code, null)).join("");
+}
+
+function updateCounters() {
+  document.getElementById("statBadge").textContent = `✅ Bajarilgan: ${appliedOps.length} / 30`;
+  document.getElementById("progressFill").style.width = `${(appliedOps.length / 30) * 100}%`;
+  document.getElementById("tabOpsCount").textContent = "30";
+  document.getElementById("tabTCount").textContent = getUsedAccounts().length;
+  document.getElementById("tabJCount").textContent = appliedOps.length;
+}
+
+// ========== ACTIONS ==========
+function applyOp(id) {
+  if (appliedOps.includes(id)) return;
+  const op = OPERATIONS.find(o => o.id === id);
+  if (!op) return;
+
+  currentOp = op;
+  appliedOps.push(id);
+
+  renderCurrentOp(true);
+  renderOpsList();
+  renderJournal();
+  renderTGrid();
+  updateCounters();
+
+  // Scroll to current op panel
+  setTimeout(() => {
+    document.getElementById("currentOpPanel").scrollIntoView({behavior:"smooth", block:"start"});
+  }, 100);
+}
+
+function resetAll() {
+  appliedOps = [];
+  currentOp = null;
+  hintVisible = false;
+  renderCurrentOp(false);
+  renderOpsList();
+  renderJournal();
+  renderTGrid();
+  updateCounters();
+  document.getElementById("searchInput").value = "";
+}
+
+function toggleHint() {
+  hintVisible = !hintVisible;
+  const el = document.getElementById("hintText");
+  if (hintVisible) el.classList.add("visible");
+  else el.classList.remove("visible");
+}
+
+function filterOperations() {
+  renderOpsList();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+
+  if (tab === "operations") {
+    document.getElementById("tabOps").classList.add("active");
+    document.getElementById("content-operations").classList.add("active");
+  } else if (tab === "taccounts") {
+    document.getElementById("tabT").classList.add("active");
+    document.getElementById("content-taccounts").classList.add("active");
+    renderTGrid();
+  } else {
+    document.getElementById("tabJ").classList.add("active");
+    document.getElementById("content-journal").classList.add("active");
+    renderJournal();
+  }
+}
+
+// ========== INIT ==========
+renderOpsList();
+updateCounters();
+</script>
+</body>
+</html>
